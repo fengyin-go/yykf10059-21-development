@@ -123,9 +123,16 @@ let cache: Record<string, EntryRow[]> | null = null
 async function ensureCache(): Promise<Record<string, EntryRow[]>> {
   if (cache) return cache
   try {
-    const stored = await idbGet(ENTRIES_STORE, 'entries') as Record<string, EntryRow[]> | undefined
-    if (stored && Object.keys(stored).length > 0) {
-      cache = { ...clone(SEED_ROWS), ...stored }
+    const stored = await idbGet(ENTRIES_STORE, 'entries') as unknown
+    // 落盘记录形如 { key: 'entries', value: <数据映射> }（objectStore keyPath 为 key）；
+    // 兼容历史上直接存放数据映射的写法。
+    const record = stored as { key?: string; value?: Record<string, EntryRow[]> } | Record<string, EntryRow[]> | undefined
+    const data =
+      record && typeof record === 'object' && 'value' in record && record.value && typeof record.value === 'object'
+        ? (record.value as Record<string, EntryRow[]>)
+        : (record as Record<string, EntryRow[]> | undefined)
+    if (data && Object.keys(data).length > 0) {
+      cache = { ...clone(SEED_ROWS), ...data }
     } else {
       cache = readStorage()
       await persistCache()

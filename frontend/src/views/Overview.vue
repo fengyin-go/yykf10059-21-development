@@ -65,6 +65,10 @@
           <strong>快速签到</strong>
           <span>记录当前位置巡检签到</span>
         </a>
+        <a href="/missed-patrol" class="quick-link-card quick-link-feature" data-testid="overview-missed-entry">
+          <strong>漏巡核查 · 班段回查</strong>
+          <span>跨午夜原班段回查、旧点名筛选、核销到场与派补巡</span>
+        </a>
       </div>
     </div>
 
